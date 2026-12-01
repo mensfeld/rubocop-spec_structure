@@ -99,7 +99,7 @@ SpecStructure/SourceFileExists:
     - spec/integrations/**/*
 ```
 
-A custom `Exclude` replaces the default list. Without `inherit_mode: merge: [Exclude]`, `SpecFileExists` no longer excludes `spec/**/*`, `test/**/*` and `vendor/**/*`, and flags files such as `test/lib/foo.rb`.
+A custom `Exclude` replaces the cop's default list. Without `inherit_mode: merge: [Exclude]`, `SpecFileExists` no longer excludes `test/**/*` and flags files such as `test/lib/foo.rb`.
 
 ## Result Cache
 
