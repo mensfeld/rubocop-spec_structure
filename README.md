@@ -29,6 +29,8 @@ Checks that source files in configured directories have corresponding spec files
 
 For a file `lib/foo/bar.rb`, expects `spec/lib/foo/bar_spec.rb` to exist.
 
+For a file `app/models/user.rb`, expects `spec/app/models/user_spec.rb` to exist. The source directory stays in the spec path, so the rspec-rails layout (`spec/models/user_spec.rb`) does not match.
+
 **Configuration:**
 
 ```yaml
@@ -38,7 +40,12 @@ SpecStructure/SpecFileExists:
     - lib
     - app
   SpecDirectory: spec
-  Exclude: []
+  Include:
+    - '**/*.rb'
+  Exclude:
+    - 'spec/**/*'
+    - 'test/**/*'
+    - 'vendor/**/*'
 ```
 
 ### SpecStructure/SourceFileExists
@@ -56,7 +63,18 @@ SpecStructure/SourceFileExists:
     - lib
     - app
   SpecDirectory: spec
+  Include:
+    - 'spec/**/*_spec.rb'
   Exclude: []
+```
+
+`Include` does not follow `SpecDirectory`. If you change `SpecDirectory`, set a matching `Include`, or this cop does not check the spec files in that directory:
+
+```yaml
+SpecStructure/SourceFileExists:
+  SpecDirectory: test
+  Include:
+    - 'test/**/*_spec.rb'
 ```
 
 ## Example Configuration
@@ -67,6 +85,9 @@ plugins:
 
 # Exclude files that intentionally don't have specs
 SpecStructure/SpecFileExists:
+  inherit_mode:
+    merge:
+      - Exclude
   Exclude:
     - lib/my_gem/version.rb
     - lib/my_gem/railtie.rb
@@ -77,6 +98,12 @@ SpecStructure/SourceFileExists:
     - spec/support/**/*
     - spec/integrations/**/*
 ```
+
+A custom `Exclude` replaces the cop's default list. Without `inherit_mode: merge: [Exclude]`, `SpecFileExists` no longer excludes `test/**/*` and flags files such as `test/lib/foo.rb`.
+
+## Result Cache
+
+Both cops check whether another file exists, but RuboCop caches results per inspected file. After you add or remove a spec or source file, cached results can be stale: a fixed offense still shows, or a new one does not. Run `rubocop --cache false` to get the correct result.
 
 ## License
 
